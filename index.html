@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>⚡ Super PONG - النسخة الخارقة الكاملة ⚡</title>
+    <style>
+        * {
+            user-select: none;
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at 50% 50%, #0c081f, #020108);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+        /* القائمة الرئيسية */
+        .main-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(4, 2, 14, 0.96);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        .menu-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #ff0055;
+            text-shadow: 0 0 20px #ff0055, 0 0 40px #ff0055;
+            margin-bottom: 25px;
+            animation: pulse 1.5s infinite alternate;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); text-shadow: 0 0 20px #ff0055; }
+            100% { transform: scale(1.05); text-shadow: 0 0 40px #ff0055, 0 0 60px #ff00cc; }
+        }
+        .menu-btn {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid #00ffcc;
+            color: #00ffcc;
+            padding: 12px 28px;
+            margin: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            width: 260px;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .menu-btn:active { transform: scale(0.96); background: #00ffcc; color: black; }
+        .skin-selector {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .skin-item {
+            background: #1f1a2e;
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: 2px solid #ffaa44;
+            cursor: pointer;
+            color: #ffaa44;
+            font-weight: bold;
+        }
+        .skin-item.active {
+            background: #ffaa44;
+            color: black;
+            box-shadow: 0 0 15px #ffaa44;
+        }
+        .achievement-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.9);
+            border: 2px solid gold;
+            color: gold;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            z-index: 2000;
+            display: none;
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+        .pause-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            z-index: 800;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        .pause-overlay.active { display: flex; }
+        .pause-content {
+            background: #0d0a1a;
+            border: 2px solid #ff0055;
+            padding: 30px;
+            border-radius: 30px;
+            text-align: center;
+        }
+        .pause-content h2 { color: #ff0055; margin-bottom: 20px; }
+        .game-container {
+            position: relative;
+            transition: transform 0.05s ease-out;
+            max-width: 95vw;
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            background: #030206;
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(0,255,204,0.2);
+        }
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 20px;
+            color: #0ff;
+            font-weight: bold;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            border-radius: 40px;
+            margin-bottom: 12px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .combo-badge {
+            background: linear-gradient(45deg, #ff0055, #ff00cc);
+            padding: 4px 12px;
+            border-radius: 30px;
+            color: white;
+            font-size: 0.9rem;
+        }
+        .sound-btn {
+            background: #111;
+            border: 2px solid #ffaa44;
+            color: #ffaa44;
+            padding: 4px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .touch-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .touch-btn {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid #00ffcc;
+            color: #00ffcc;
+            font-size: 1.3rem;
+            padding: 8px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+        .touch-btn:active { background: #00ffcc; color: black; }
+        @media (max-width: 700px) {
+            .menu-title { font-size: 2rem; }
+            .menu-btn { width: 220px; font-size: 1rem; }
+            .touch-btn { font-size: 1rem; padding: 6px 16px; }
+        }
+    </style>
+</head>
+<body>
+<div id="toast" class="achievement-toast">🏆 إنجاز!</div>
+<div id="mainMenu" class="main-menu">
+    <div class="menu-title">⚡ SUPER PONG ⚡</div>
+    <button class="menu-btn" data-mode="classic">🎮 كلاسيكي</button>
+    <button class="menu-btn" data-mode="chaos">🌀 الفوضى</button>
+    <button class="menu-btn" data-mode="survival">💀 البقاء</button>
+    <button class="menu-btn" data-mode="timeattack">⏱ هجوم الوقت</button>
+    <button class="menu-btn" data-mode="multiplayer">👥 لاعبين (محلي)</button>
+    <div style="margin-top: 20px;">
+        <div style="color:#ffaa44; margin-bottom: 5px;">🎨 الجلود:</div>
+        <div class="skin-selector">
+            <div class="skin-item active" data-skin="neon">نيون</div>
+            <div class="skin-item" data-skin="cyber">سايبر</div>
+            <div class="skin-item" data-skin="fire">ناري</div>
+        </div>
+    </div>
+    <button class="menu-btn" id="fullscreenBtn" style="border-color:#fff; color:#fff;">🖥 ملء الشاشة</button>
+</div>
+<div id="pauseOverlay" class="pause-overlay">
+    <div class="pause-content">
+        <h2>⏸ توقف مؤقت</h2>
+        <button class="menu-btn" id="resumeBtn">استئناف</button>
+        <button class="menu-btn" id="quitBtn" style="border-color:#ff0055; color:#ff0055;">القائمة</button>
+    </div>
+</div>
+<div class="game-container" id="gameContainer" style="display: none;">
+    <div class="info-panel">
+        <span>👤 <span id="playerScore">0</span> : <span id="aiScore">0</span> 🤖</span>
+        <span class="combo-badge" id="comboDisplay">×1</span>
+        <span>🎮 <span id="modeDisplay">كلاسيكي</span></span>
+        <button id="muteBtn" class="sound-btn">🔊 صوت</button>
+    </div>
+    <canvas id="pongCanvas" width="950" height="550" style="width:100%; height:auto; aspect-ratio:950/550"></canvas>
+    <div class="touch-controls">
+        <button class="touch-btn" id="upBtn">▲</button>
+        <button class="touch-btn" id="downBtn">▼</button>
+        <button class="touch-btn" id="pauseBtn" style="border-color:#ffaa44;">⏸</button>
+    </div>
+</div>
+
+<script>
+    (function(){
+        // ------------------- إعدادات الصوت الآمنة -------------------
+        let audioCtx = null;
+        let soundEnabled = true;
+        let soundAllowed = false;
+        function initAudio() { if(!audioCtx) try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
+        function playSound(freq, type='sine', duration=0.12, volume=0.07) {
+            if(!soundEnabled || !audioCtx || !soundAllowed) return;
+            try {
+                let now = audioCtx.currentTime;
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.value = volume;
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                osc.stop(now + duration);
+            } catch(e){}
+        }
+        function enableSoundOnInteraction() {
+            if(soundAllowed) return;
+            initAudio();
+            if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume().then(()=>{ soundAllowed=true; playSound(400,'sine',0.1,0.05); }).catch(()=>{});
+            else if(audioCtx) soundAllowed = true;
+        }
+        function toggleMute() { soundEnabled = !soundEnabled; document.getElementById('muteBtn').innerText = soundEnabled ? "🔊 صوت" : "🔇 كتم"; }
+        
+        // ------------------- إعدادات اللعبة الأساسية -------------------
+        const canvas = document.getElementById('pongCanvas');
+        const ctx = canvas.getContext('2d');
+        const gameContainer = document.getElementById('gameContainer');
+        const mainMenu = document.getElementById('mainMenu');
+        const pauseOverlay = document.getElementById('pauseOverlay');
+        const toastDiv = document.getElementById('toast');
+        
+        let CANVAS_W = 950, CANVAS_H = 550;
+        canvas.width = CANVAS_W; canvas.height = CANVAS_H;
+        
+        let gameActive = false, isPaused = false;
+        let currentMode = 'classic';
+        let multiplayerMode = false;
+        let playerScore = 0, aiScore = 0;
+        let winScore = 7;
+        let timeLeft = 60;
+        let timerInterval = null;
+        
+        const PADDLE_W = 15, PADDLE_H = 100;
+        let playerY = CANVAS_H/2 - PADDLE_H/2;
+        let aiY = CANVAS_H/2 - PADDLE_H/2;
+        let player2Y = CANVAS_H/2 - PADDLE_H/2;
+        
+        let balls = [];
+        let particles = [];
+        let shockwaves = [];
+        let powerUps = [];
+        let combo = 1, hitStreak = 0;
+        let bossActive = false;
+        let flashAlpha = 0, slowMotionFactor = 1, shakeOffset = {x:0,y:0};
+        
+        let activePowerUps = { playerSpeed:1, aiFrozen:0, doublePoints:false };
+        let aiErrorProb = 0.15;
+        let currentSkin = localStorage.getItem('pongSkin') || 'neon';
+        
+        let moveUpPressed = false, moveDownPressed = false;
+        let keys = {};
+        
+        // skins
+        const skins = {
+            neon: { primary:'#0ff', secondary:'#f0f', ball:'#fff', bg:'#05030a', glow:'#0ff' },
+            cyber: { primary:'#ff0055', secondary:'#00f0ff', ball:'#ffff00', bg:'#0b001a', glow:'#ff0055' },
+            fire: { primary:'#ff5500', secondary:'#ffcc00', ball:'#ff0000', bg:'#120202', glow:'#ff5500' }
+        };
+        
+        function showToast(msg) {
+            toastDiv.innerText = msg;
+            toastDiv.style.display = 'block';
+            playSound(587, 'triangle', 0.3, 0.06);
+            setTimeout(()=> toastDiv.style.display = 'none', 2000);
+        }
+        
+        function createExplosion(x,y,color) {
+            for(let i=0;i<12;i++) particles.push({ x,y, vx:(Math.random()-0.5)*6, vy:(Math.random()-0.5)*6, radius:Math.random()*3+2, alpha:1, color });
+        }
+        function addShockwave(x,y) { shockwaves.push({ x,y, radius:10, alpha:0.8 }); }
+        function triggerShake(intensity=5) { shakeOffset.x=(Math.random()-0.5)*intensity; shakeOffset.y=(Math.random()-0.5)*intensity; setTimeout(()=>{ shakeOffset.x=0; shakeOffset.y=0; }, 120); }
+        function triggerFlash() { flashAlpha = 0.5; }
+        
+        function createBall(baseSpeed=1) {
+            let dirX = Math.random()>0.5?1:-1;
+            let speedX = (Math.random()*2.5+4.5) * (currentMode==='chaos'?1.4:1) * baseSpeed;
+            let speedY = (Math.random()*3-1.5) * (currentMode==='chaos'?1.3:1);
+            return { x:CANVAS_W/2, y:CANVAS_H/2, r:8, vx:speedX*dirX, vy:speedY, trail:[] };
+        }
+        
+        function resetGameRound() {
+            balls = [createBall()];
+            if(bossActive && balls.length<3 && playerScore>=5) balls.push(createBall(1.2), createBall(0.9));
+            activePowerUps.fireBall = false;
+        }
+        
+        function spawnPowerUp() {
+            if(!gameActive || isPaused) return;
+            if(Math.random()<0.008) {
+                let types = ['speed','freeze','double'];
+                let type = types[Math.floor(Math.random()*types.length)];
+                powerUps.push({ x:Math.random()*(CANVAS_W-100)+50, y:Math.random()*(CANVAS_H-100)+50, radius:14, type });
+            }
+        }
+        
+        function applyPowerUp(type) {
+            playSound(880, 'sine', 0.2, 0.08);
+            if(type==='speed') { activePowerUps.playerSpeed=1.8; setTimeout(()=>activePowerUps.playerSpeed=1,5000); showToast('⚡ تسريع المضرب'); }
+            if(type==='freeze') { activePowerUps.aiFrozen=120; showToast('❄️ تجميد الخصم'); }
+            if(type==='double') { activePowerUps.doublePoints=true; setTimeout(()=>activePowerUps.doublePoints=false,8000); showToast('💎 مضاعفة النقاط'); }
+        }
+        
+        function updateBalls() {
+            for(let i=0;i<balls.length;i++) {
+                let b = balls[i];
+                b.trail.push({x:b.x,y:b.y}); if(b.trail.length>8) b.trail.shift();
+                b.x += b.vx * slowMotionFactor;
+                b.y += b.vy * slowMotionFactor;
+                if(b.y+b.r>=CANVAS_H || b.y-b.r<=0) {
+                    b.vy = -b.vy;
+                    playSound(420,'triangle',0.08,0.05);
+                    createExplosion(b.x,b.y,'#0ff'); addShockwave(b.x,b.y);
+                }
+                let paddleLeftY = multiplayerMode ? player2Y : playerY;
+                if(b.vx<0 && b.x-b.r<=PADDLE_W && b.y+b.r>=paddleLeftY && b.y-b.r<=paddleLeftY+PADDLE_H) {
+                    let hitPos = b.y - (paddleLeftY+PADDLE_H/2);
+                    let angle = (hitPos/(PADDLE_H/2))*(Math.PI/3);
+                    let spd = Math.hypot(b.vx,b.vy)+0.4;
+                    b.vx = Math.cos(angle)*spd;
+                    b.vy = Math.sin(angle)*spd;
+                    b.x = PADDLE_W+b.r;
+                    playSound(540,'sawtooth',0.08,0.08);
+                    triggerShake(3); createExplosion(b.x,b.y,'#0ff'); addShockwave(b.x,b.y);
+                    hitStreak++; combo = Math.min(5, 1+Math.floor(hitStreak/3));
+                    if(activePowerUps.doublePoints && !multiplayerMode) playerScore++;
+                }
+                let paddleRightY = multiplayerMode ? playerY : aiY;
+                if(b.vx>0 && b.x+b.r>=CANVAS_W-PADDLE_W && b.y+b.r>=paddleRightY && b.y-b.r<=paddleRightY+PADDLE_H) {
+                    let hitPos = b.y - (paddleRightY+PADDLE_H/2);
+                    let angle = (hitPos/(PADDLE_H/2))*(Math.PI/3);
+                    let spd = Math.hypot(b.vx,b.vy)+0.4;
+                    b.vx = -Math.cos(angle)*spd;
+                    b.vy = Math.sin(angle)*spd;
+                    b.x = CANVAS_W-PADDLE_W-b.r;
+                    playSound(540,'sawtooth',0.08,0.08);
+                    triggerShake(3); createExplosion(b.x,b.y,'#f05'); addShockwave(b.x,b.y);
+                    if(!multiplayerMode) hitStreak = 0; else hitStreak++;
+                    combo = 1+Math.floor(hitStreak/3);
+                }
+                if(b.x<0) {
+                    balls.splice(i,1);
+                    if(balls.length===0) {
+                        let points = activePowerUps.doublePoints?2:1;
+                        if(multiplayerMode) playerScore+=points; else aiScore+=points;
+                        updateUI();
+                        playSound(180,'sawtooth',0.4,0.09);
+                        if(!multiplayerMode && aiScore>=5 && !bossActive) { bossActive=true; showToast('🔥 وضع الزعيم 🔥'); balls.push(createBall(1.2), createBall(1.2)); }
+                        checkWinner(); if(gameActive) resetGameRound();
+                        combo=1; hitStreak=0;
+                    }
+                } else if(b.x>CANVAS_W) {
+                    balls.splice(i,1);
+                    if(balls.length===0) {
+                        let points = activePowerUps.doublePoints?2:1;
+                        if(multiplayerMode) aiScore+=points; else playerScore+=points;
+                        updateUI();
+                        playSound(750,'sine',0.4,0.1);
+                        checkWinner(); if(gameActive) resetGameRound();
+                        combo=1; hitStreak=0;
+                    }
+                }
+            }
+        }
+        
+        function updateAI() {
+            if(multiplayerMode || !gameActive || isPaused) return;
+            if(activePowerUps.aiFrozen>0) { activePowerUps.aiFrozen--; return; }
+            if(balls.length===0) return;
+            let targetBall = balls[0];
+            let steps = (CANVAS_W - PADDLE_W - targetBall.x) / Math.abs(targetBall.vx);
+            let predictedY = targetBall.y + targetBall.vy * (steps>0 && steps<60 ? steps : 0);
+            let error = (Math.random()<aiErrorProb) ? (Math.random()-0.5)*50 : 0;
+            let targetY = predictedY + error - PADDLE_H/2;
+            aiY += (targetY - aiY) * 0.12;
+            aiY = Math.min(Math.max(aiY,0), CANVAS_H-PADDLE_H);
+        }
+        
+        function updatePlayer() {
+            if(!gameActive || isPaused) return;
+            let step = 13 * activePowerUps.playerSpeed;
+            if(moveUpPressed || keys['ArrowUp'] || keys['w']||keys['W']) playerY -= step;
+            if(moveDownPressed || keys['ArrowDown'] || keys['s']||keys['S']) playerY += step;
+            playerY = Math.min(Math.max(playerY,0), CANVAS_H-PADDLE_H);
+            if(multiplayerMode) {
+                if(keys['ArrowUp'] && !keys['ArrowDown']) player2Y -= step;
+                if(keys['ArrowDown'] && !keys['ArrowUp']) player2Y += step;
+                player2Y = Math.min(Math.max(player2Y,0), CANVAS_H-PADDLE_H);
+            }
+        }
+        
+        function updatePowerUps() {
+            for(let i=0;i<powerUps.length;i++) {
+                let p = powerUps[i];
+                if(Math.abs(p.x - PADDLE_W) < PADDLE_W+15 && Math.abs(p.y - playerY-PADDLE_H/2) < PADDLE_H/2+15) {
+                    applyPowerUp(p.type);
+                    powerUps.splice(i,1); i--;
+                }
+            }
+        }
+        
+        function updateParticles() {
+            for(let i=0;i<particles.length;i++) { particles[i].alpha -= 0.03; if(particles[i].alpha<=0) particles.splice(i,1); else { particles[i].x+=particles[i].vx; particles[i].y+=particles[i].vy; } }
+            for(let i=0;i<shockwaves.length;i++) { shockwaves[i].radius+=4; shockwaves[i].alpha-=0.05; if(shockwaves[i].alpha<=0) shockwaves.splice(i,1); }
+            if(flashAlpha>0) flashAlpha-=0.05;
+            if(slowMotionFactor>1) slowMotionFactor-=0.05;
+        }
+        
+        function draw() {
+            let theme = skins[currentSkin];
+            ctx.fillStyle = theme.bg;
+            ctx.fillRect(0,0,CANVAS_W,CANVAS_H);
+            let offset = Date.now()*0.03;
+            for(let i=0;i<120;i++) {
+                let starX = (i*131+offset)%CANVAS_W;
+                let starY = (i*73+offset*0.5)%CANVAS_H;
+                ctx.fillStyle = `rgba(255,200,100,0.3)`;
+                ctx.fillRect(starX, starY, 1.5,1.5);
+            }
+            ctx.beginPath(); ctx.setLineDash([10,20]); ctx.strokeStyle='#ff00aa'; ctx.lineWidth=3;
+            ctx.moveTo(CANVAS_W/2,0); ctx.lineTo(CANVAS_W/2,CANVAS_H); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.shadowBlur = 12; ctx.shadowColor = theme.glow;
+            ctx.fillStyle = theme.primary; ctx.fillRect(0, multiplayerMode?player2Y:playerY, PADDLE_W, PADDLE_H);
+            ctx.fillStyle = theme.secondary; ctx.fillRect(CANVAS_W-PADDLE_W, multiplayerMode?playerY:aiY, PADDLE_W, PADDLE_H);
+            ctx.shadowBlur = 0;
+            balls.forEach(b=>{
+                for(let i=0;i<b.trail.length;i++) { let alpha = i/b.trail.length*0.4; ctx.fillStyle=`rgba(255,200,100,${alpha})`; ctx.beginPath(); ctx.arc(b.trail[i].x,b.trail[i].y,b.r*0.7,0,Math.PI*2); ctx.fill(); }
+                ctx.fillStyle = theme.ball; ctx.shadowBlur=8; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();
+            });
+            ctx.shadowBlur=0;
+            powerUps.forEach(p=>{
+                ctx.fillStyle = p.type==='speed'?'#0ff':(p.type==='freeze'?'#8af':'#fa0');
+                ctx.beginPath(); ctx.arc(p.x,p.y,p.radius,0,Math.PI*2); ctx.fill();
+                ctx.fillStyle='white'; ctx.font='bold 12px monospace'; ctx.fillText(p.type[0], p.x-4, p.y+4);
+            });
+            particles.forEach(p=>{ ctx.globalAlpha=p.alpha; ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.radius,0,Math.PI*2); ctx.fill(); });
+            shockwaves.forEach(s=>{ ctx.globalAlpha=s.alpha; ctx.strokeStyle='cyan'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(s.x,s.y,s.radius,0,Math.PI*2); ctx.stroke(); });
+            ctx.globalAlpha=1;
+            if(flashAlpha>0) { ctx.fillStyle=`rgba(255,255,255,${flashAlpha})`; ctx.fillRect(0,0,CANVAS_W,CANVAS_H); }
+            if(combo>1) { ctx.font='bold 28px monospace'; ctx.fillStyle='#ffaa44'; ctx.shadowBlur=10; ctx.fillText(`×${combo}`, CANVAS_W-70, 65); }
+            if(bossActive) { ctx.fillStyle='rgba(255,0,0,0.2)'; ctx.fillRect(0,0,CANVAS_W,CANVAS_H); ctx.font='22px monospace'; ctx.fillStyle='red'; ctx.fillText('🔥 BOSS MODE 🔥', CANVAS_W/2-110, 45); }
+        }
+        
+        function updateUI() {
+            document.getElementById('playerScore').innerText = playerScore;
+            document.getElementById('aiScore').innerText = aiScore;
+            document.getElementById('comboDisplay').innerHTML = `×${combo}`;
+            if(currentMode==='timeattack') document.getElementById('modeDisplay').innerHTML = `⏱ ${Math.floor(timeLeft)}s`;
+            else document.getElementById('modeDisplay').innerHTML = currentMode==='chaos'?'فوضى':(currentMode==='survival'?'بقاء':(currentMode==='multiplayer'?'لاعبان':'كلاسيك'));
+        }
+        
+        function checkWinner() {
+            if(!gameActive) return;
+            if((!multiplayerMode && playerScore>=winScore) || (multiplayerMode && playerScore>=winScore)) { gameActive=false; showToast('✨ فوز! أنت البطل ✨'); }
+            else if((!multiplayerMode && aiScore>=winScore) || (multiplayerMode && aiScore>=winScore)) { gameActive=false; showToast('💀 هزيمة .. حاول مجدداً'); }
+        }
+        
+        function startTimer() {
+            if(timerInterval) clearInterval(timerInterval);
+            if(currentMode==='timeattack') {
+                timerInterval = setInterval(()=>{ if(gameActive && !isPaused) { timeLeft--; updateUI(); if(timeLeft<=0) { gameActive=false; showToast('انتهى الوقت!'); clearInterval(timerInterval); } } },1000);
+            }
+        }
+        
+        function startGame(mode) {
+            currentMode = mode;
+            multiplayerMode = (mode === 'multiplayer');
+            playerScore = 0; aiScore = 0;
+            gameActive = true; isPaused = false;
+            pauseOverlay.classList.remove('active');
+            gameContainer.style.display = 'block';
+            mainMenu.style.display = 'none';
+            combo = 1; hitStreak = 0; bossActive = false;
+            activePowerUps = { playerSpeed:1, aiFrozen:0, doublePoints:false };
+            balls = [createBall()];
+            powerUps = []; particles = []; shockwaves = [];
+            playerY = CANVAS_H/2 - PADDLE_H/2;
+            aiY = CANVAS_H/2 - PADDLE_H/2;
+            player2Y = CANVAS_H/2 - PADDLE_H/2;
+            if(mode==='survival') winScore = 5;
+            else if(mode==='timeattack') { winScore = 99; timeLeft = 60; startTimer(); }
+            else winScore = 7;
+            updateUI();
+            enableSoundOnInteraction();
+        }
+        
+        function resetGame() { startGame(currentMode); }
+        function togglePause() { if(!gameActive) return; isPaused = !isPaused; if(isPaused) pauseOverlay.classList.add('active'); else pauseOverlay.classList.remove('active'); }
+        
+        // ------------------- أحداث التحكم -------------------
+        window.addEventListener('keydown', (e)=> { keys[e.key]=true; if(e.key==='Escape' && gameActive) togglePause(); });
+        window.addEventListener('keyup', (e)=> keys[e.key]=false);
+        canvas.addEventListener('mousemove', (e)=>{
+            if(multiplayerMode || !gameActive || isPaused) return;
+            let rect = canvas.getBoundingClientRect(), scale = CANVAS_H/rect.height;
+            let mouseY = (e.clientY - rect.top) * scale;
+            playerY = mouseY - PADDLE_H/2;
+            playerY = Math.min(Math.max(playerY,0), CANVAS_H-PADDLE_H);
+            enableSoundOnInteraction();
+        });
+        document.getElementById('upBtn').addEventListener('pointerdown', (e)=>{ e.preventDefault(); moveUpPressed=true; enableSoundOnInteraction(); });
+        document.getElementById('upBtn').addEventListener('pointerup', ()=> moveUpPressed=false);
+        document.getElementById('downBtn').addEventListener('pointerdown', (e)=>{ moveDownPressed=true; enableSoundOnInteraction(); });
+        document.getElementById('downBtn').addEventListener('pointerup', ()=> moveDownPressed=false);
+        document.getElementById('pauseBtn').addEventListener('click', togglePause);
+        document.getElementById('resumeBtn').addEventListener('click', togglePause);
+        document.getElementById('quitBtn').addEventListener('click', ()=>{
+            isPaused=false; pauseOverlay.classList.remove('active');
+            gameContainer.style.display='none'; mainMenu.style.display='flex';
+            if(timerInterval) clearInterval(timerInterval);
+        });
+        document.querySelectorAll('.menu-btn[data-mode]').forEach(btn=>{
+            btn.addEventListener('click', ()=> startGame(btn.getAttribute('data-mode')));
+        });
+        document.querySelectorAll('.skin-item').forEach(skin=>{
+            if(skin.getAttribute('data-skin')===currentSkin) skin.classList.add('active');
+            skin.addEventListener('click', ()=>{
+                currentSkin = skin.getAttribute('data-skin');
+                localStorage.setItem('pongSkin', currentSkin);
+                document.querySelectorAll('.skin-item').forEach(s=>s.classList.remove('active'));
+                skin.classList.add('active');
+            });
+        });
+        document.getElementById('fullscreenBtn').addEventListener('click', ()=>{
+            if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+        });
+        document.getElementById('muteBtn').addEventListener('click', toggleMute);
+        
+        function gameLoop() {
+            if(!gameActive || isPaused) { draw(); requestAnimationFrame(gameLoop); return; }
+            updatePlayer();
+            updateAI();
+            updateBalls();
+            updatePowerUps();
+            updateParticles();
+            spawnPowerUp();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+        gameLoop();
+    })();
+</script>
+</body>
+</html>
